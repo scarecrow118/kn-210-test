@@ -1,0 +1,45 @@
+name: Manual Multi-Job Workflow
+
+on:
+  workflow_dispatch:
+    inputs:
+      username:
+        description: "Ім'я виконавця (залиште 'Executer', щоб пропустити привітання)"
+        required: true
+        default: "Executer"
+        type: string
+      run_extra_check:
+        description: "Виконати додаткову перевірку?"
+        required: true
+        default: true
+        type: boolean
+
+jobs:
+  first_job:
+    name: Job 1 - Greeting & Parameter Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show input info
+        run: echo "Workflow запущено з параметром username='${{ inputs.username }}'"
+
+      - name: Send custom greeting
+        if: inputs.username != 'Executer'
+        run: echo "Привіт, ${{ inputs.username }}! Умова спрацювала успішно."
+
+      - name: Default user notice
+        if: inputs.username == 'Executer'
+        run: echo "Передано значення за замовчуванням 'Executer' — кастомне привітання пропущено."
+
+  second_job:
+    name: Job 2 - Conditional System Check
+    runs-on: ubuntu-latest
+    needs: first_job
+    if: inputs.run_extra_check == true
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check Python version & files
+        run: |
+          python --version
+          ls -la

@@ -1,0 +1,37 @@
+name: Python CI & Tests
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  schedule:
+    # Щоп'ятниці о 14:30 UTC (підібрано через crontab.guru)
+    - cron: '30 14 * * 5'
+
+jobs:
+  build-and-test:
+    name: Run Python & Pytest
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install flask pytest coverage
+
+      - name: Check Python script syntax & import
+        run: |
+          python -c "import app; print('Flask app loaded successfully!')"
+
+      - name: Run Integration Tests (Lab 4)
+        run: |
+          pytest -v

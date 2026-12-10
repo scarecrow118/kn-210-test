@@ -30,8 +30,10 @@ jobs:
 
       - name: Check Python script syntax & import
         run: |
+          cd laba-4
           python -c "import app; print('Flask app loaded successfully!')"
 
       - name: Run Integration Tests (Lab 4)
         run: |
+          cd laba-4
           pytest -v
